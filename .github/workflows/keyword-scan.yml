@@ -8,6 +8,7 @@ on:
       only: { type: string, default: "linkedin,x,instagram,facebook" }
       fb_actor: { type: string, default: "" }
       fb_input: { type: string, default: "{}" }
+      extra_q: { type: string, default: "" }
 jobs:
   scan:
     runs-on: ubuntu-latest
@@ -25,3 +26,4 @@ jobs:
           ONLY: ${{ inputs.only }}
           FB_ACTOR: ${{ inputs.fb_actor }}
           FB_INPUT: ${{ inputs.fb_input }}
+          EXTRA_Q: ${{ inputs.extra_q }}

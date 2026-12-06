@@ -31,17 +31,17 @@ if (process.env.MODE === "schema") {
   const re = new RegExp(TERMS.map((t) => t.replace(/(Extru)/i, "Extru\\s?")).join("|"), "i");
   const only = (process.env.ONLY || "linkedin,x,instagram,facebook").split(",");
   if (only.includes("linkedin")) {
-    const r = await run("harvestapi~linkedin-post-search", { searchQueries: [TERMS.join(" OR "), ...TERMS], maxPosts: 50, postedLimitDate: SINCE, sortBy: "date" }, 0.5, 250);
-    out.linkedin = r.error || r.items.map((p) => ({ date: p.postedAt?.date, author: p.author?.name, url: p.linkedinUrl, hit: (p.content || "").match(re)?.[0] || null, text: (p.content || "").slice(0, 400) }));
+    const r = await run("harvestapi~linkedin-post-search", { searchQueries: [TERMS.join(" OR "), ...TERMS, ...(process.env.EXTRA_Q ? process.env.EXTRA_Q.split("|") : [])], maxPosts: 50, postedLimitDate: SINCE, sortBy: "date" }, 0.5, 250);
+    out.linkedin = r.error || r.items.map((p) => ({ date: p.postedAt?.date, author: p.author?.name, url: p.linkedinUrl, hit: (p.content || "").match(re)?.[0] || null, text: (p.content || "").slice(0, 3000) }));
   }
   if (only.includes("x")) {
     const q = `(${TERMS.join(" OR ")}) since:${SINCE}`;
     const r = await run("scrape.badger~twitter-tweets-scraper", { mode: "Advanced Search", query: q, query_type: "Latest", max_results: 100 }, 0.1, 100);
-    out.x = r.error || r.items.map((t) => ({ date: t.created_at || t.createdAt, author: t.user?.screen_name || t.author?.userName || t.username, url: t.url || t.tweet_url, text: (t.full_text || t.text || "").slice(0, 300) }));
+    out.x = r.error || r.items.map((t) => ({ date: t.created_at || t.createdAt, author: t.user?.screen_name || t.author?.userName || t.username, url: t.url || t.tweet_url, text: (t.full_text || t.text || "").slice(0, 1000) }));
   }
   if (only.includes("instagram")) {
     const r = await run("apify~instagram-hashtag-scraper", { hashtags: TERMS.map((t) => t.toLowerCase()), resultsLimit: 30, onlyPostsNewerThan: SINCE }, 0.3, 120);
-    out.instagram = r.error || r.items.filter((p) => !p.timestamp || p.timestamp >= SINCE).map((p) => ({ date: p.timestamp, author: p.ownerUsername, url: p.url, text: (p.caption || "").slice(0, 300) }));
+    out.instagram = r.error || r.items.filter((p) => !p.timestamp || p.timestamp >= SINCE).map((p) => ({ date: p.timestamp, author: p.ownerUsername, url: p.url, text: (p.caption || "").slice(0, 2000) }));
   }
   if (only.includes("facebook") && process.env.FB_ACTOR) {
     const r = await run(process.env.FB_ACTOR, JSON.parse(process.env.FB_INPUT || "{}"), 0.3, 100);
