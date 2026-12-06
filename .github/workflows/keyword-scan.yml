@@ -1,0 +1,27 @@
+name: 0. Keyword scan (one-off)
+on:
+  workflow_dispatch:
+    inputs:
+      mode: { type: string, default: "scan" }
+      terms: { type: string, default: "ExtruEdge,ExtruVajra,ExtruTez,ExtruViraat" }
+      since: { type: string, default: "2026-12-03" }
+      only: { type: string, default: "linkedin,x,instagram,facebook" }
+      fb_actor: { type: string, default: "" }
+      fb_input: { type: string, default: "{}" }
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/keyword-scan.mjs
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          MODE: ${{ inputs.mode }}
+          TERMS: ${{ inputs.terms }}
+          SINCE: ${{ inputs.since }}
+          ONLY: ${{ inputs.only }}
+          FB_ACTOR: ${{ inputs.fb_actor }}
+          FB_INPUT: ${{ inputs.fb_input }}
