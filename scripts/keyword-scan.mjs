@@ -45,7 +45,7 @@ if (process.env.MODE === "schema") {
   }
   if (only.includes("facebook") && process.env.FB_ACTOR) {
     const r = await run(process.env.FB_ACTOR, JSON.parse(process.env.FB_INPUT || "{}"), 0.3, 100);
-    out.facebook = r.error || r.items.map((p) => ({ date: p.time || p.timestamp || p.date, author: p.pageName || p.user?.name || p.author, url: p.url || p.postUrl, hit: JSON.stringify(p).match(re)?.[0] || null, text: (p.text || p.message || "").slice(0, 300) }));
+    out.facebook = r.error || r.items.map((p) => ({ date: p.published_at || p.time || p.timestamp, author: p.author?.name || p.pageName || p.author, url: p.url || p.postUrl, hit: JSON.stringify(p).match(re)?.[0] || null, text: (p.message || p.text || "").slice(0, 300) }));
   }
 }
 console.log("SCAN_JSON_START"); console.log(JSON.stringify(out)); console.log("SCAN_JSON_END");
