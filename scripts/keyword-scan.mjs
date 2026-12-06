@@ -13,7 +13,13 @@ async function run(actor, input, cap = 0.3, max = 200) {
   try { return { items: JSON.parse(t) }; } catch { return { error: t.slice(0, 300) }; }
 }
 const out = {};
-if (process.env.MODE === "store") {
+if (process.env.MODE === "schema") {
+  for (const a of (process.env.FB_ACTOR || "").split(",")) {
+    const b = await get(`/acts/${a}/builds/default`);
+    const sc = b.data?.inputSchema ? JSON.parse(b.data.inputSchema) : b.data?.actorDefinition?.input;
+    out[a] = sc ? Object.fromEntries(Object.entries(sc.properties || {}).map(([k, v]) => [k, `${v.type} ${v.default ?? v.prefill ?? ""} ${(v.description || "").slice(0, 80)}`])) : b;
+  }
+} else if (process.env.MODE === "store") {
   const lim = await get("/users/me/limits");
   out.limits = lim.data?.current;
   out.maxUsd = lim.data?.limits?.maxMonthlyUsageUsd;
